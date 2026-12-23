@@ -2,6 +2,7 @@ import "@shopify/shopify-app-react-router/adapters/node";
 import {
   ApiVersion,
   AppDistribution,
+  LogSeverity,
   shopifyApp,
 } from "@shopify/shopify-app-react-router/server";
 import { PrismaSessionStorage } from "@shopify/shopify-app-session-storage-prisma";
@@ -20,6 +21,13 @@ const shopify = shopifyApp({
   authPathPrefix: "/auth",
   sessionStorage: new PrismaSessionStorage(prisma),
   distribution: AppDistribution.AppStore,
+  // SHOPIFY_LOG_LEVEL=debug logs Admin API error bodies (e.g. why a call got 403).
+  logger: {
+    level:
+      process.env.SHOPIFY_LOG_LEVEL === "debug"
+        ? LogSeverity.Debug
+        : LogSeverity.Info,
+  },
   future: {
     expiringOfflineAccessTokens: true,
   },
